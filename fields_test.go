@@ -38,3 +38,20 @@ func TestStructFields(t *testing.T) {
 		t.Fatal("Fields should return defensive copies")
 	}
 }
+
+func TestHasFieldDoesNotAllocate(t *testing.T) {
+	type row struct {
+		ID   int
+		name string
+	}
+	k := Of(row{})
+	if !k.HasField("ID") || !k.HasField("name") || k.HasField("Name") {
+		t.Fatal("HasField failed")
+	}
+	if Of(1).HasField("ID") || Of(nil).HasField("ID") || (*Kind)(nil).HasField("ID") {
+		t.Fatal("HasField on a value that is not a struct")
+	}
+	if n := testing.AllocsPerRun(100, func() { _ = k.HasField("ID") }); n != 0 {
+		t.Fatalf("HasField allocates %v times", n)
+	}
+}

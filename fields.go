@@ -58,8 +58,15 @@ func (k *Kind) ExportedFields() []Field {
 
 // HasField reports whether a direct struct field with name exists.
 func (k *Kind) HasField(name string) bool {
-	_, ok := k.Field(name)
-	return ok
+	if k == nil || !k.IsStruct() {
+		return false
+	}
+	for i := range k.desc.fields {
+		if k.desc.fields[i].Name == name {
+			return true
+		}
+	}
+	return false
 }
 
 // Field returns a direct struct field by name.
